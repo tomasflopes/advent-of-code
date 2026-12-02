@@ -1,7 +1,33 @@
-with open(0, "r") as f:
-    data = [int(line.strip()) for line in f.readlines()]
+data = input().strip()
 
-p1, p2 = 0
+order = "roygbv"
+positions = {color: i for i, color in enumerate(order)}
 
-print("Part 1: ", p1)
-print("Part 2: ", p2)
+
+def clockwise_distance(start, end):
+    distance = (positions[end] - positions[start]) % len(order)
+    return distance or len(order)
+
+
+current = "r"
+part1 = 0
+
+for color in data:
+    part1 += clockwise_distance(current, color)
+    current = color
+
+remaining = list(data)
+current = "r"
+part2 = 0
+
+while remaining:
+    next_color = max(
+        remaining,
+        key=lambda color: clockwise_distance(current, color),
+    )
+    part2 += clockwise_distance(current, next_color)
+    current = next_color
+    remaining.remove(next_color)
+
+print(f"Part 1: {part1}")
+print(f"Part 2: {part2}")
