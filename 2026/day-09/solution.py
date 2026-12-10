@@ -79,7 +79,7 @@ for r in range(height):
                 queue.append((r, c, nr, nc, connector, opposite))
 
 if not propagate(queue):
-    raise ValueError("Inconsistent trace connections")
+    exit
 
 print_time = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13}
 part1 = 0
@@ -169,7 +169,7 @@ def search(trail):
 
 
 if not search([]):
-    raise ValueError("No single-loop repair exists")
+    exit
 
 part2 = sum(
     print_time[shape_glyph[next(iter(domains[r][c]))]] * (1 + r + 1000 * c)

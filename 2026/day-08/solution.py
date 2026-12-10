@@ -19,14 +19,12 @@ while len(res) <= length + start:
 print("Part 1:", res[start-1:start+length-1])
 
 def char_at(index, seed):
-  r = index
-  l = 0
-  while i >= len(seed):
-    step = (-1 + int(sqrt(-4*(len(seed)* 2 - 2*i)))) // 2
-    print(step)
-    l += step
-
-  return seed[l]
+  while index >= len(seed):
+    relative_index = index - len(seed)
+    step = (int(sqrt(8 * relative_index + 1)) + 1) // 2
+    previous_length = len(seed) + step * (step - 1) // 2
+    index = 2 * step - 2 - (index - previous_length)
+  return seed[index]
 
 
 OFFSET = 100000000000000
