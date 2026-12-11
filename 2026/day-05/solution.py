@@ -11,8 +11,6 @@ OP_REGEX = re.compile(
 
 def parse_op(op):
     match = OP_REGEX.fullmatch(op)
-    if match is None:
-        raise ValueError(f"Invalid operation: {op!r}")
 
     groups = match.groupdict()
     for kind in ("literal", "multiply", "divide"):
