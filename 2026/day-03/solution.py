@@ -33,6 +33,7 @@ for row, column in trees:
 
         other_corner = (row - column_delta, column + row_delta)
         fourth_corner = (next_row - column_delta, next_column + row_delta)
+
         if other_corner in trees and fourth_corner in trees:
             rotated_squares += 1
 

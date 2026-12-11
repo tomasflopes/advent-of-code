@@ -23,9 +23,11 @@ trace_count = sum(tile != "#" for row in grid for tile in row)
 
 domains = [
     [
-        {frozenset()} if tile == "#" else
-        set(shapes.values()) if tile == "." else
-        {shapes[tile]}
+        (
+            {frozenset()}
+            if tile == "#"
+            else set(shapes.values()) if tile == "." else {shapes[tile]}
+        )
         for tile in row
     ]
     for row in grid
@@ -35,19 +37,23 @@ for r in range(height):
     for c in range(width):
         if grid[r][c] != "#":
             domains[r][c] = {
-                shape for shape in domains[r][c]
+                shape
+                for shape in domains[r][c]
                 if all(
                     connector not in shape
-                    or 0 <= r + dr < height and 0 <= c + dc < width
+                    or 0 <= r + dr < height
+                    and 0 <= c + dc < width
                     for dr, dc, connector, _ in directions
                 )
             }
+
 
 def propagate(queue, trail=None):
     while queue:
         r, c, nr, nc, connector, opposite = queue.popleft()
         supported = {
-            shape for shape in domains[r][c]
+            shape
+            for shape in domains[r][c]
             if any(
                 (connector in shape) == (opposite in neighbor_shape)
                 for neighbor_shape in domains[nr][nc]
@@ -62,11 +68,8 @@ def propagate(queue, trail=None):
         domains[r][c] = supported
         for dr, dc, neighbor_connector, current_connector in directions:
             ar, ac = r + dr, c + dc
-            if (0 <= ar < height and 0 <= ac < width
-                    and (ar, ac) != (nr, nc)):
-                queue.append(
-                    (ar, ac, r, c, current_connector, neighbor_connector)
-                )
+            if 0 <= ar < height and 0 <= ac < width and (ar, ac) != (nr, nc):
+                queue.append((ar, ac, r, c, current_connector, neighbor_connector))
     return True
 
 

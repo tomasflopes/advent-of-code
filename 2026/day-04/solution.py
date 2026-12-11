@@ -1,21 +1,24 @@
 with open(0, "r") as f:
     data = [line.strip() for line in f.readlines()]
 
+
 def is_part(period, line):
-  colors_by_slot = [set() for _ in range(period)]
+    colors_by_slot = [set() for _ in range(period)]
 
-  for i, color in enumerate(line):
-    if color != "?":
-      slot = colors_by_slot[i % period]
-      slot.add(color)
-      if len(slot) > 1: return False
+    for i, color in enumerate(line):
+        if color == "?":
+            continue
 
-  return True
+        slot = colors_by_slot[i % period]
+        slot.add(color)
 
-p1 = sum(
-    next(i for i in range(1, len(line) + 1) if is_part(i, line))
-    for line in data
-)
+        if len(slot) > 1:
+            return False
+
+    return True
+
+
+p1 = sum(next(i for i in range(1, len(line) + 1) if is_part(i, line)) for line in data)
 
 data = "".join(data)
 p2 = next(i for i in range(1, len(data) + 1) if is_part(i, data))

@@ -8,6 +8,7 @@ OP_REGEX = re.compile(
     r"|(?P<from>\d+)->(?P<to>\d+)|(?P<octal>oct)|(?P<backspace>bksp))\]"
 )
 
+
 def parse_op(op):
     match = OP_REGEX.fullmatch(op)
     if match is None:
@@ -23,6 +24,7 @@ def parse_op(op):
             return kind, ()
 
     return "replace", (groups["from"], groups["to"])
+
 
 def apply_op(x, op, digit_cap=None):
     kind, args = parse_op(op)
@@ -42,7 +44,9 @@ def apply_op(x, op, digit_cap=None):
 
     if digit_cap is not None and result >= 10**digit_cap:
         return x
+
     return result
+
 
 with open(0, "r") as f:
     data = [op.strip() for op in f.readline().split()]

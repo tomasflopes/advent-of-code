@@ -1,7 +1,10 @@
 from collections import deque
 
 with open(0, "r") as f:
-    data = [(int(line.split("-")[0]), list(map(int, line.split("-")[1].split(",")))) for line in f.readlines()]
+    data = [
+        (int(line.split("-")[0]), list(map(int, line.split("-")[1].split(","))))
+        for line in f.readlines()
+    ]
 
 g = {}
 for x, neighbors in data:
@@ -9,6 +12,7 @@ for x, neighbors in data:
     for y in neighbors:
         g[x].add(y)
         g.setdefault(y, set()).add(x)
+
 
 def find_distances(graph, start):
     distances = {start: 0}

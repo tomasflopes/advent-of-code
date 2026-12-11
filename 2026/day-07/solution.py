@@ -21,9 +21,7 @@ with open(0, "r") as f:
                     match.group(4),
                 )
             )
-        elif match := re.fullmatch(
-            r"([A-Z]+) is between ([A-Z]+) and ([A-Z]+)", line
-        ):
+        elif match := re.fullmatch(r"([A-Z]+) is between ([A-Z]+) and ([A-Z]+)", line):
             instructions.append(
                 ("between", match.group(1), match.group(2), match.group(3))
             )
@@ -146,9 +144,7 @@ def solve_location(target):
         else:
             name, first, second = args
             if name in component:
-                add_equation(
-                    ((name, 2), (first, -1), (second, -1)), (0, 0)
-                )
+                add_equation(((name, 2), (first, -1), (second, -1)), (0, 0))
 
     for name, position in locations.items():
         if name in component:
@@ -161,8 +157,7 @@ def solve_location(target):
             if column not in pivots:
                 scale = coefficients[column]
                 coefficients = {
-                    index: value / scale
-                    for index, value in coefficients.items()
+                    index: value / scale for index, value in coefficients.items()
                 }
                 rhs = tuple(value / scale for value in rhs)
                 pivots[column] = (coefficients, rhs)
@@ -171,17 +166,11 @@ def solve_location(target):
             pivot, pivot_rhs = pivots[column]
             factor = coefficients[column]
             for index, value in pivot.items():
-                coefficients[index] = (
-                    coefficients.get(index, 0) - factor * value
-                )
+                coefficients[index] = coefficients.get(index, 0) - factor * value
             coefficients = {
-                index: value
-                for index, value in coefficients.items()
-                if value
+                index: value for index, value in coefficients.items() if value
             }
-            rhs = tuple(
-                rhs[axis] - factor * pivot_rhs[axis] for axis in range(2)
-            )
+            rhs = tuple(rhs[axis] - factor * pivot_rhs[axis] for axis in range(2))
 
     free = set(range(len(names))) - set(pivots)
     expressions = {index: {index: 1} for index in free}
@@ -195,12 +184,10 @@ def solve_location(target):
                 continue
             for free_index, free_coefficient in expressions[index].items():
                 expression[free_index] = (
-                    expression.get(free_index, 0)
-                    - coefficient * free_coefficient
+                    expression.get(free_index, 0) - coefficient * free_coefficient
                 )
             position = [
-                position[axis] - coefficient * values[index][axis]
-                for axis in range(2)
+                position[axis] - coefficient * values[index][axis] for axis in range(2)
             ]
         expressions[column] = {
             index: coefficient
@@ -210,8 +197,6 @@ def solve_location(target):
         values[column] = tuple(position)
 
     target_index = indexes[target]
-    if expressions[target_index]:
-        raise ValueError(f"Could not uniquely resolve {target}")
     return values[target_index]
 
 

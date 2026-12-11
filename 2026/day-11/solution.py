@@ -10,33 +10,41 @@ pattern = re.compile(
     r"(?P<limit>-?\d+))?$"
 )
 
+
 def resolve(value):
-  return acc if value == "acc" else int(value)
+    return acc if value == "acc" else int(value)
+
 
 def parse_values(left, right, limit, acc):
-  return resolve(left), resolve(right), int(limit) if limit is not None else None,
+    return (
+        resolve(left),
+        resolve(right),
+        int(limit) if limit is not None else None,
+    )
+
 
 def apply_op(l, op, r):
-  return l + r if op =="+" else l - r
+    return l + r if op == "+" else l - r
+
 
 instructions = []
 for line_number, line in enumerate(data, start=1):
-  match = pattern.fullmatch(line)
-  instructions.append(match.groupdict())
+    match = pattern.fullmatch(line)
+    instructions.append(match.groupdict())
 
 acc = 2026
 for instruction in instructions:
-  left, op, right, condition, limit = instruction.values()
-  left, right, limit = parse_values(left, right, limit, acc)
-  should_apply = (
-    condition is None
-    or (condition == ">" and acc > limit)
-    or (condition == "<" and acc < limit)
-  )
+    left, op, right, condition, limit = instruction.values()
+    left, right, limit = parse_values(left, right, limit, acc)
+    should_apply = (
+        condition is None
+        or (condition == ">" and acc > limit)
+        or (condition == "<" and acc < limit)
+    )
 
-  if should_apply:
-    acc = apply_op(left, op, right)
+    if should_apply:
+        acc = apply_op(left, op, right)
 
 p2 = 0
-print(f"Part 1: ",acc)
-print(f"Part 2: ",p2)
+print(f"Part 1: ", acc)
+print(f"Part 2: ", p2)

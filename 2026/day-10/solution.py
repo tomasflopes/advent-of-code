@@ -180,6 +180,107 @@ def minimum_instructions(rows):
                 )
 
 
+def minimum_broadcast_instructions(rows):
+    height, width = len(rows), len(rows[0])
+    walkable = {}
+    robots = []
+    shelters = []
+
+    for row in range(height):
+        for column in range(width):
+            tile = rows[row][column]
+            if tile != "#":
+                walkable[(row, column)] = len(walkable)
+                if tile == "@":
+                    robots.append((row, column))
+                elif tile == "S":
+                    shelters.append((row, column))
+
+    coordinates = [None] * len(walkable)
+    for coordinate, node in walkable.items():
+        coordinates[node] = coordinate
+
+    neighbors = [[] for _ in coordinates]
+    for node, (row, column) in enumerate(coordinates):
+        for adjacent in (
+            (row - 1, column),
+            (row + 1, column),
+            (row, column - 1),
+            (row, column + 1),
+        ):
+            if adjacent in walkable:
+                neighbors[node].append(walkable[adjacent])
+
+    robot_positions = tuple(sorted(walkable[position] for position in robots))
+    shelter_positions = tuple(walkable[position] for position in shelters)
+    goal = set(shelter_positions)
+    infinity = 10**9
+
+    distance_to_shelters = []
+    for shelter in shelter_positions:
+        distances = [infinity] * len(coordinates)
+        distances[shelter] = 0
+        queue = deque([shelter])
+        while queue:
+            current = queue.popleft()
+            for adjacent in neighbors[current]:
+                if distances[adjacent] == infinity:
+                    distances[adjacent] = distances[current] + 1
+                    queue.append(adjacent)
+        distance_to_shelters.append(distances)
+
+    def heuristic(positions):
+        return max(
+            min(
+                distance_to_shelters[shelter][position]
+                for shelter in range(len(shelters))
+            )
+            for position in positions
+        )
+
+    directions = (
+        (-1, 0),
+        (1, 0),
+        (0, -1),
+        (0, 1),
+    )
+    tie_breaker = count()
+    frontier = [(heuristic(robot_positions), 0, next(tie_breaker), robot_positions)]
+    best_steps = {robot_positions: 0}
+
+    while frontier:
+        _, steps, _, positions = heappop(frontier)
+        if steps != best_steps[positions]:
+            continue
+        if all(position in goal for position in positions):
+            return steps
+
+        occupied = set(positions)
+        for row_delta, column_delta in directions:
+            next_positions = []
+            for position in positions:
+                row, column = coordinates[position]
+                destination = walkable.get((row + row_delta, column + column_delta))
+                if destination is None or destination in occupied:
+                    destination = position
+                next_positions.append(destination)
+
+            next_positions = tuple(sorted(next_positions))
+            next_steps = steps + 1
+            if next_steps >= best_steps.get(next_positions, infinity):
+                continue
+            best_steps[next_positions] = next_steps
+            heappush(
+                frontier,
+                (
+                    next_steps + heuristic(next_positions),
+                    next_steps,
+                    next(tie_breaker),
+                    next_positions,
+                ),
+            )
+
+
 with open(0, "r") as f:
     regions = []
     for block in f.read().strip().split("\n\n"):
@@ -188,3 +289,5 @@ with open(0, "r") as f:
 
 minimums = [minimum_instructions(region) for region in regions]
 print("Part 1:", prod(minimums))
+minimums = [minimum_broadcast_instructions(region) for region in regions]
+print("Part 2:", prod(minimums))
